@@ -264,8 +264,10 @@ static int out_standby(struct audio_stream* stream) {
   LOG(VERBOSE) << __func__ << ": state=" << out->bluetooth_output_->GetState()
                << " being standby (suspend)";
   if (out->bluetooth_output_->GetState() == BluetoothStreamState::STARTED) {
+    // Some sinks never answer AVDTP Suspend. Keep the stream started and let
+    // the ACL go idle; suspending here would time out, tear the session down
+    // and route audio to the phone speaker on the next play.
     out->frames_rendered_ = 0;
-    retval = (out->bluetooth_output_->Suspend() ? 0 : -EIO);
   } else if (out->bluetooth_output_->GetState() == BluetoothStreamState::STARTING ||
              out->bluetooth_output_->GetState() == BluetoothStreamState::SUSPENDING) {
     LOG(WARNING) << __func__ << ": state=" << out->bluetooth_output_->GetState()
